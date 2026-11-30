@@ -498,6 +498,9 @@ impl Ui {
             Self::back(m);
             return Effect::None;
         }
+        if m.screen == Screen::Y2Tube || key == "y2tube_open" {
+            return self.select_y2tube(m, key);
+        }
         if key.starts_with(crate::views_books::SERIES) {
             Self::go(m, Screen::Audiobooks, key);
             return Effect::None;

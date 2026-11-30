@@ -56,6 +56,7 @@ struct Shared {
     stop: bool,
     /// The film could not be opened.
     failed: bool,
+    decode_failed: bool,
     frame: Option<Frame>,
     /// A picture buffer the main loop is done with, to be filled again.
     spare: Option<Vec<u8>>,
@@ -218,6 +219,9 @@ impl Reader {
             (s.sound_ms, s.wall.as_millis() as u64)
         };
         let late_avg_ms = self.late_sum_ms / self.shown.max(1) as i64;
+        if result.is_err() {
+            self.link.lock().decode_failed = true;
+        }
         let fields = json!({
             "shown": self.shown, "dropped": self.dropped, "hardware": self.hardware,
             "late_max_ms": self.late_max_ms, "late_avg_ms": late_avg_ms,
@@ -391,6 +395,7 @@ pub(crate) struct Player {
     running: Option<(i64, Arc<Link>, JoinHandle<()>)>,
     /// The film that failed to open: not tried again until another one plays.
     failed: Option<i64>,
+    decode_failed: Option<i64>,
     /// The buffer of the picture shown before, handed back to the reader.
     spare: Option<Vec<u8>>,
     shelf: Shelf,
@@ -410,6 +415,7 @@ impl Player {
     fn start(&mut self, id: i64, pin: PinnedTrack, stem: String, position_ms: u64, log: &Observer) {
         self.stop();
         self.failed = None;
+        self.decode_failed = None;
         let link = Arc::new(Link {
             shared: Mutex::new(Shared {
                 position_ms: position_ms as i64,
@@ -440,12 +446,16 @@ impl Player {
 
     /// Stop showing; `true` when a film was being shown.
     fn stop(&mut self) -> bool {
-        let Some((_, link, thread)) = self.running.take() else {
+        let Some((id, link, thread)) = self.running.take() else {
             return false;
         };
         link.lock().stop = true;
         link.changed.notify_all();
-        let _ = thread.join();
+        let joined = thread.join();
+        let state = link.lock();
+        if joined.is_err() || state.failed || state.decode_failed {
+            self.decode_failed = Some(id);
+        }
         true
     }
 
@@ -501,6 +511,14 @@ impl Runtime {
         self.sleep_timer_tick();
         self.buttons_trial_tick();
         self.video_tick();
+        self.y2tube_tick();
+    }
+
+    pub(crate) fn y2tube_release_picture(&mut self, id: i64) -> bool {
+        PLAYER.with_borrow_mut(|player| {
+            player.stop();
+            player.failed != Some(id) && player.decode_failed != Some(id)
+        })
     }
 
     fn video_tick(&mut self) {

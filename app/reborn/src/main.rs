@@ -23,6 +23,7 @@ mod sleep_timer;
 mod video;
 mod views;
 mod volume;
+mod y2tube_app;
 use eq_files::*;
 use main_loop::*;
 use outputs::*;

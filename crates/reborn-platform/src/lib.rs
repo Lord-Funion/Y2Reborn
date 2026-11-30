@@ -22,6 +22,7 @@ pub mod storage;
 pub mod whats_new;
 pub mod wifi;
 pub mod workload;
+pub mod y2tube_http;
 
 /// How a thread is scheduled against the rest of the player.
 enum ThreadClass {

@@ -61,6 +61,7 @@ pub enum Screen {
     Book,
     /// The library's films (video files), each opened on Now Playing.
     Videos,
+    Y2Tube,
     SettingsSystem,
     Battery,
     Sleep,

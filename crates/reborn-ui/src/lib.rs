@@ -63,6 +63,7 @@ mod views_storage;
 mod views_system;
 pub mod views_videos;
 pub mod whats_new;
+mod y2tube;
 
 use reborn_core::{
     platform::{ChargingState, LowBattery, UsbTransfer, WifiProblem},
@@ -466,6 +467,8 @@ pub struct RadioCategory {
 /// only through the typed `Effect` returned by `action`.
 #[derive(Default)]
 pub struct Ui {
+    pub y2tube_visible: bool,
+    pub y2tube: reborn_core::y2tube::View,
     pub lyrics: lyrics::View,
     /// Reborn Light: Reborn's own look in light colours (Y2Linux #112, `light`).
     pub light: bool,

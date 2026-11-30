@@ -185,7 +185,17 @@ fn disabled(mut item: Item, enabled: bool) -> Item {
 
 pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     match m.screen {
-        Screen::Home => Page::rows(home_rows(&m.settings, tracks)),
+        Screen::Home => {
+            let mut rows = home_rows(&m.settings, tracks);
+            if ui.y2tube_visible {
+                rows.insert(
+                    rows.len().saturating_sub(1),
+                    row("Y2Tube", "y2tube_open", ""),
+                );
+            }
+            Page::rows(rows)
+        }
+        Screen::Y2Tube => crate::y2tube::page(ui, m),
         Screen::Music => Page::rows(music(ui, m, tracks)),
         Screen::HomeMenu => home_menu(ui, m, tracks),
         Screen::NowPlaying if m.current().is_none() => Page::hero(

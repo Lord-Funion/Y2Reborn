@@ -35,6 +35,7 @@ pub enum Purpose {
     /// Other Network: the name of a network that is not broadcast (Y2Reborn #61).
     WifiName,
     RadioSearch,
+    Y2TubeText(String),
     LibrarySearch,
     /// A new playlist's name, or a playlist's new name.
     PlaylistNew,
@@ -60,6 +61,7 @@ impl Purpose {
             Self::LastFmUser => 32,
             Self::LastFmPassword { .. } => 64,
             Self::DeviceName => DEVICE_NAME_MAX_BYTES,
+            Self::Y2TubeText(_) => 180,
         }
     }
     /// Wi-Fi limits are in bytes (a 32 byte SSID, a 63 byte passphrase), and so is the
@@ -86,6 +88,7 @@ impl Purpose {
             Self::LastFmUser => "Next",
             Self::LastFmPassword { .. } => "Sign In",
             Self::DeviceName => "Save",
+            Self::Y2TubeText(_) => "Done",
         }
     }
     pub(crate) fn title(&self) -> String {
@@ -100,6 +103,7 @@ impl Purpose {
             Self::LastFmUser => "Last.fm Username".into(),
             Self::LastFmPassword { .. } => "Last.fm Password".into(),
             Self::DeviceName => "Name".into(),
+            Self::Y2TubeText(_) => "Y2Tube".into(),
         }
     }
     fn prompt(&self) -> String {
@@ -118,6 +122,7 @@ impl Purpose {
             Self::LastFmUser => "Username".into(),
             Self::LastFmPassword { username } => format!("Password for “{username}”"),
             Self::DeviceName => "What cars and headphones show (empty: Y2Linux)".into(),
+            Self::Y2TubeText(_) => "Search, video ID or address".into(),
         }
     }
 }

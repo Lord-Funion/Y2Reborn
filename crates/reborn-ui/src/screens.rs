@@ -73,6 +73,7 @@ fn native_screen(
 ) {
     match m.screen {
         Screen::Lyrics => crate::lyrics::draw(c, ui, m),
+        Screen::Y2Tube => crate::y2tube::draw(c, ui, m, interactive),
         Screen::WhatsNew => crate::whats_new::draw(c, ui),
         Screen::NowPlaying if m.current().is_some_and(Track::is_video) => {
             if let Some(film) = m.current() {
@@ -193,6 +194,7 @@ fn layout_keys(m: &AppModel, page: Option<&Page>, empty: bool) -> &'static [&'st
         Screen::Customize => keys!("customize"),
         Screen::Audiobooks => keys!("audiobooks"),
         Screen::Videos => keys!("videos"),
+        Screen::Y2Tube => keys!("y2tube"),
         Screen::Book => keys!("book"),
         Screen::SettingsSystem => keys!("service"),
         Screen::Battery => keys!("battery"),
@@ -261,6 +263,7 @@ pub(crate) fn skin_layout<'s>(
     if (m.screen == Screen::SettingsLibrary && !ui.share.address.is_empty())
         || crate::buttons_page::face(m).is_some()
         || film_playing(m)
+        || (m.screen == Screen::Y2Tube && m.navigation.filter == "info")
     {
         return None;
     }
@@ -793,6 +796,7 @@ pub fn screen_title(m: &AppModel) -> String {
             .map_or("Audiobooks", |(_, name)| name)
             .into(),
         Screen::Videos => "Videos".into(),
+        Screen::Y2Tube => crate::y2tube::title(m),
         Screen::Book => "Audiobook".into(),
         Screen::SettingsSystem => "Service".into(),
         Screen::Battery => "Battery".into(),

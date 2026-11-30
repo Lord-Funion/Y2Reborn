@@ -392,6 +392,9 @@ impl Runtime {
         self.with_model_action(Self::finish_track_inner)
     }
     pub(crate) fn finish_track_inner(&mut self) -> Result<(), String> {
+        if self.y2tube_finished() {
+            return Ok(());
+        }
         // A book plays its parts in order once, whatever Repeat says.
         if let Some(result) = self.finish_book_part() {
             return result;

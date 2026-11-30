@@ -161,6 +161,7 @@ pub(crate) fn run() -> Result<(), String> {
     startup_phase(&log, process_started, "graphics_ready");
     // The player animates (Beta 7.2); previews and tests draw still frames.
     let mut ui = Ui::default();
+    ui.y2tube_visible = crate::y2tube_app::configured(&root);
     ui.ui_motion = !model.battery_saver_active();
     // The early splash keeps the display, showing real startup progress, until
     // the first complete UI frame below is ready. That frame is the hand-off:

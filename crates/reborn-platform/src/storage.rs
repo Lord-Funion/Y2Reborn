@@ -228,6 +228,17 @@ fn pin_source_path(track: &Track, source: &Source) -> Result<PinnedTrack, String
 /// Validate the live card claim and pin a regular file before decoder admission.
 /// Keep this value alive for the decoder's lifetime, including queued tracks.
 pub fn pin_track(track: &Track, music: &Path) -> Result<PinnedTrack, String> {
+    if track.source_id == "y2tube" {
+        let source = Source {
+            id: "y2tube".into(),
+            kind: MediaSource::Internal,
+            root: PathBuf::from("/data/reborn/y2tube/media"),
+            mount: "private Y2Tube shelf".into(),
+            mount_id: None,
+            online: true,
+        };
+        return pin_source_path(track, &source);
+    }
     let current_sources = || {
         let mut current = sources(music);
         // Desktop/headless fixtures use an explicit directory without Y2DATA.
@@ -254,6 +265,25 @@ pub fn pin_track(track: &Track, music: &Path) -> Result<PinnedTrack, String> {
     }
     Ok(pinned)
 }
+/// Whether Reborn no longer holds an open descriptor for this media inode.
+pub fn file_released(path: &Path) -> std::io::Result<bool> {
+    let target = fs::symlink_metadata(path)?;
+    if !target.is_file() {
+        return Ok(false);
+    }
+    for descriptor in fs::read_dir("/proc/self/fd")? {
+        match fs::metadata(descriptor?.path()) {
+            Ok(meta) if target.dev() == meta.dev() && target.ino() == meta.ino() => {
+                return Ok(false)
+            }
+            Ok(_) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(err),
+        }
+    }
+    Ok(true)
+}
+
 #[derive(Clone, Debug)]
 pub struct Mount {
     pub device: String,

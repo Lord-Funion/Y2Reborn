@@ -135,6 +135,7 @@ impl Runtime {
             }
             Effect::CancelDownload => client::abort_download(),
             Effect::Radio(request) => self.radio(request)?,
+            Effect::Y2Tube(action) => self.y2tube_action(action),
             Effect::LastFm(request) => self.lastfm_request(request)?,
             Effect::SetScrobbleLog(on) => {
                 self.model.settings.scrobble_log = on;

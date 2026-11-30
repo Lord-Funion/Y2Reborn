@@ -580,6 +580,7 @@ impl Ui {
                         self.keyboard = None;
                         Effect::LastFm(reborn_core::LastFmRequest::Login { username, password })
                     }
+                    Purpose::Y2TubeText(input) => self.submit_y2tube(m, &input, text),
                     Purpose::RadioSearch => {
                         if text.chars().count() < 2 {
                             self.flash("Type at least two letters");

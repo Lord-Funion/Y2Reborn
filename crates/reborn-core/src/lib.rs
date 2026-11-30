@@ -489,6 +489,8 @@ pub const MAX_BALANCE: i8 = 10;
 
 /// `Track::source_id` of an internet radio station in the queue.
 pub const RADIO_SOURCE: &str = "radio";
+
+pub use y2tube;
 impl Track {
     /// An internet radio station: `path` holds the stream address, `filename`
     /// the directory id (if any), `album` a short description.
@@ -1583,6 +1585,7 @@ pub enum BookStart {
 /// platform handles and can be asserted in host tests without hardware.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Effect {
+    Y2Tube(y2tube::Action),
     None,
     Platform(PlatformTask),
     WifiDisconnect,
