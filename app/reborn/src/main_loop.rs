@@ -504,11 +504,22 @@ pub(crate) fn run() -> Result<(), String> {
     let download_poll = Instant::now();
     let last_platform_screen = rt.model.screen;
     let auto_output = AutoOutput::default();
+    let media_sdk = match crate::media_sdk::start(&root, headless, &server) {
+        Ok(server) => server,
+        Err(error) => {
+            rt.fail(
+                "control",
+                format!("Local media imports unavailable: {error}"),
+            );
+            None
+        }
+    };
     let mut main_loop = MainLoop {
         log,
         process_started,
         performance,
         server,
+        media_sdk,
         diagnostics,
         inputs,
         jack,
@@ -795,6 +806,7 @@ pub(crate) struct MainLoop {
     process_started: Instant,
     performance: performance::Trace,
     server: reborn_control::Server,
+    media_sdk: Option<reborn_platform::media_sdk::Server>,
     diagnostics: diagnostics::Diagnostics,
     inputs: Option<input::InputManager>,
     jack: Option<reborn_platform::jack::Jack>,
@@ -857,6 +869,13 @@ impl MainLoop {
         self.bluetooth(rt);
         self.transport_epoch(rt);
         self.control_requests(rt);
+        let message = self
+            .media_sdk
+            .as_ref()
+            .and_then(|server| server.requests.try_recv().ok());
+        if let Some(message) = message {
+            crate::media_sdk::dispatch(rt, message);
+        }
         self.observations(rt);
         self.periodic(rt);
         rt.lyrics_tick();

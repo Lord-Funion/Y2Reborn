@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub(crate) mod media_import;
 use reborn_core::{MediaSource, Source, Track};
 use std::{
     fs,

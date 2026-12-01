@@ -10,6 +10,7 @@ mod fm;
 mod graphics_recovery;
 mod lyrics;
 mod main_loop;
+mod media_sdk;
 mod meter;
 mod outputs;
 mod performance;
